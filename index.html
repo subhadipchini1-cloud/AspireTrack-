@@ -447,4 +447,1269 @@
     background: var(--card2); border: 1px solid var(--border);
     border-radius: 14px; padding: 12px 20px;
     font-size: 14px; font-weight: 600; z-index: 9999;
-    box-shadow: var(--shadow); transition: tra
+    box-shadow: var(--shadow); transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== SAVED QUOTES ===== */
+  .saved-quote { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 10px; }
+  .saved-quote-text { font-size: 13px; font-style: italic; line-height: 1.6; }
+  .saved-quote-author { font-size: 11px; color: var(--primary-light); font-weight: 700; margin-top: 6px; }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state { text-align: center; padding: 48px 24px; }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-title { font-size: 16px; font-weight: 700; color: var(--text2); }
+  .empty-sub { font-size: 13px; color: var(--text3); margin-top: 6px; }
+
+  /* ===== FOOTER CREDIT ===== */
+  .footer-credit { text-align: center; padding: 16px 20px; color: var(--text3); font-size: 12px; margin-top: 8px; }
+  .footer-credit span { color: var(--accent); }
+
+  /* ===== SETUP SCREEN ===== */
+  #setup-screen {
+    position: fixed; inset: 0; z-index: 500;
+    background: var(--bg);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 32px 24px;
+  }
+  #setup-screen.open { display: flex; animation: screenIn 0.4s ease; }
+  .setup-logo { width: 70px; height: 70px; border-radius: 20px; background: linear-gradient(135deg,var(--primary),var(--primary-light)); display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 20px; }
+  .setup-title { font-family: 'Poppins',sans-serif; font-size: 26px; font-weight: 800; text-align: center; margin-bottom: 6px; }
+  .setup-sub { color: var(--text3); font-size: 14px; text-align: center; margin-bottom: 32px; }
+
+  /* Scroll area for content */
+  .scroll-area { flex: 1; overflow-y: auto; padding-bottom: 16px; }
+  .scroll-area::-webkit-scrollbar { display: none; }
+
+  /* ===== RESPONSIVE TWEAKS ===== */
+  @media (min-width: 480px) {
+    body { background: #080710; }
+    #app { box-shadow: 0 0 80px rgba(0,0,0,0.5); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SPLASH ===== -->
+<div id="splash">
+  <div class="splash-logo">🎯</div>
+  <div class="splash-title">Aspire Track</div>
+  <div class="splash-sub">Your Smart Study Companion</div>
+  <div class="splash-bar-wrap"><div class="splash-bar"></div></div>
+  <div class="splash-credit">Made with <span>❤️</span> by Subhadip</div>
+</div>
+
+<!-- ===== SETUP (First Run) ===== -->
+<div id="setup-screen">
+  <div class="setup-logo">🎯</div>
+  <div class="setup-title">Welcome to<br>Aspire Track</div>
+  <div class="setup-sub">Let's personalize your experience</div>
+  <div style="width:100%; max-width:360px;">
+    <div class="input-wrap">
+      <div class="input-label">Your Full Name</div>
+      <input class="inp" id="setup-name" placeholder="e.g. Subhadip Roy" type="text">
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Email (Optional)</div>
+      <input class="inp" id="setup-email" placeholder="e.g. you@email.com" type="email">
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Your Class / Grade</div>
+      <input class="inp" id="setup-class" placeholder="e.g. Class 12 / B.Tech 2nd Year" type="text">
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Daily Study Goal (hours)</div>
+      <input class="inp" id="setup-goal" placeholder="e.g. 6" type="number" min="1" max="24">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="finishSetup()" style="margin-top:8px; padding:15px;">
+      🚀 Get Started
+    </button>
+  </div>
+  <div class="footer-credit" style="margin-top:24px;">Made with <span>❤️</span> by Subhadip</div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app">
+
+  <!-- HOME SCREEN -->
+  <div id="screen-home" class="screen">
+    <div class="home-header">
+      <div class="greeting-row">
+        <div>
+          <div class="greeting-sub" id="time-greeting">Good Morning</div>
+          <div class="greeting-main">Hello, <span id="user-name-disp">Student</span>! 👋</div>
+        </div>
+        <div class="avatar" id="user-avatar">S</div>
+      </div>
+    </div>
+
+    <div id="quote-section"></div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val" id="stat-hours">0h</div>
+        <div class="stat-lbl">Today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-tasks">0</div>
+        <div class="stat-lbl">Done</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-subjects">0</div>
+        <div class="stat-lbl">Subjects</div>
+      </div>
+    </div>
+
+    <div class="streak-row">
+      <div class="streak-card">
+        <div class="streak-icon">🔥</div>
+        <div>
+          <div class="streak-val" id="streak-val">0</div>
+          <div class="streak-lbl">Day Streak</div>
+        </div>
+      </div>
+      <div class="streak-card" style="background:linear-gradient(135deg,rgba(6,214,160,0.15),rgba(6,214,160,0.05));border-color:rgba(6,214,160,0.25);">
+        <div class="streak-icon">⚡</div>
+        <div>
+          <div class="streak-val" style="color:var(--accent3)" id="productivity-val">0%</div>
+          <div class="streak-lbl">Productivity</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title">Today's Tasks</div>
+    <div style="padding: 0 20px;" id="home-tasks">
+      <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <div class="empty-title">No tasks yet</div>
+        <div class="empty-sub">Tap + to add your first task</div>
+      </div>
+    </div>
+
+    <div class="sec-title">Achievements</div>
+    <div class="badges-grid" id="badges-home"></div>
+
+    <div class="footer-credit">Made with <span>❤️</span> by Subhadip</div>
+  </div>
+
+  <!-- TASKS SCREEN -->
+  <div id="screen-tasks" class="screen">
+    <div class="top-bar">
+      <h2>📋 Tasks</h2>
+      <div class="top-bar-icon" onclick="openTaskModal()">＋</div>
+    </div>
+    <div class="scroll-area">
+      <div id="filter-tabs" style="display:flex;gap:8px;padding:14px 20px;overflow-x:auto;scrollbar-width:none;">
+        <button class="btn btn-sm btn-primary" onclick="filterTasks('all',this)">All</button>
+        <button class="btn btn-sm btn-secondary" onclick="filterTasks('pending',this)">Pending</button>
+        <button class="btn btn-sm btn-secondary" onclick="filterTasks('done',this)">Done</button>
+        <button class="btn btn-sm btn-secondary" onclick="filterTasks('assignment',this)">📚 Assignment</button>
+        <button class="btn btn-sm btn-secondary" onclick="filterTasks('revision',this)">🔄 Revision</button>
+        <button class="btn btn-sm btn-secondary" onclick="filterTasks('test',this)">📝 Test</button>
+      </div>
+      <div id="task-list" style="padding:0 20px;"></div>
+      <div class="footer-credit">Made with <span>❤️</span> by Subhadip</div>
+    </div>
+  </div>
+
+  <!-- SUBJECTS SCREEN -->
+  <div id="screen-subjects" class="screen">
+    <div class="top-bar">
+      <h2>📚 Subjects</h2>
+      <div class="top-bar-icon" onclick="openSubjectModal()">＋</div>
+    </div>
+    <div class="scroll-area">
+      <div id="subject-list"></div>
+      <div class="footer-credit">Made with <span>❤️</span> by Subhadip</div>
+    </div>
+  </div>
+
+  <!-- PLANNER SCREEN -->
+  <div id="screen-planner" class="screen">
+    <div class="top-bar">
+      <h2>📅 Planner</h2>
+      <div class="top-bar-icon" onclick="openSessionModal()">＋</div>
+    </div>
+    <div class="scroll-area">
+      <div class="day-tabs" id="day-tabs"></div>
+      <div id="planner-tasks" style="padding:0 20px;"></div>
+      <div class="footer-credit">Made with <span>❤️</span> by Subhadip</div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS SCREEN -->
+  <div id="screen-analytics" class="screen">
+    <div class="top-bar">
+      <h2>📊 Analytics</h2>
+    </div>
+    <div class="scroll-area">
+      <div class="analytics-wrap">
+        <div id="analytics-content"></div>
+      </div>
+      <div class="footer-credit">Made with <span>❤️</span> by Subhadip</div>
+    </div>
+  </div>
+
+  <!-- PROFILE SCREEN -->
+  <div id="screen-profile" class="screen">
+    <div class="top-bar">
+      <h2>👤 Profile</h2>
+    </div>
+    <div class="scroll-area">
+      <div class="profile-hero">
+        <div class="profile-avatar" id="profile-avatar-big">S</div>
+        <div class="profile-name" id="profile-name-big">Student</div>
+        <div class="profile-email" id="profile-email-big">—</div>
+        <button class="btn btn-secondary btn-sm profile-edit-btn" onclick="openEditProfile()">✏️ Edit Profile</button>
+      </div>
+
+      <div class="sec-title">Goals</div>
+      <div id="goals-list" style="padding:0 20px 10px;"></div>
+      <div style="padding:0 20px 14px;">
+        <button class="btn btn-secondary btn-full btn-sm" onclick="openGoalModal()">＋ Add Goal</button>
+      </div>
+
+      <div class="sec-title">Saved Quotes</div>
+      <div id="saved-quotes-list" style="padding:0 20px;"></div>
+
+      <div class="sec-title">Settings</div>
+      <div class="card" style="margin:0 20px;border-radius:var(--radius);padding:0;overflow:hidden;">
+        <div class="settings-item" onclick="openStudyGoalModal()">
+          <div class="settings-icon" style="background:rgba(108,99,255,0.15);">🎯</div>
+          <div class="settings-label">Daily Study Goal</div>
+          <div class="settings-val" id="daily-goal-val">6h</div>
+          <div class="settings-arrow">›</div>
+        </div>
+        <div class="settings-item" onclick="openNotifSettings()">
+          <div class="settings-icon" style="background:rgba(255,209,102,0.15);">🔔</div>
+          <div class="settings-label">Reminders</div>
+          <div class="settings-val">On</div>
+          <div class="settings-arrow">›</div>
+        </div>
+        <div class="settings-item" onclick="clearAllData()">
+          <div class="settings-icon" style="background:rgba(255,107,107,0.15);">🗑️</div>
+          <div class="settings-label">Clear All Data</div>
+          <div class="settings-arrow">›</div>
+        </div>
+      </div>
+
+      <div class="footer-credit" style="margin-top:24px;">Made with <span>❤️</span> by Subhadip</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="showScreen('home',this)">
+      <span class="nav-icon">🏠</span>Home
+    </button>
+    <button class="nav-btn" onclick="showScreen('tasks',this)">
+      <span class="nav-icon">✅</span>Tasks
+    </button>
+    <button class="nav-btn" onclick="showScreen('subjects',this)">
+      <span class="nav-icon">📚</span>Subjects
+    </button>
+    <button class="nav-btn" onclick="showScreen('analytics',this)">
+      <span class="nav-icon">📊</span>Stats
+    </button>
+    <button class="nav-btn" onclick="showScreen('profile',this)">
+      <span class="nav-icon">👤</span>Profile
+    </button>
+  </nav>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab-btn" onclick="fabAction()">＋</button>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODALS -->
+<!-- Task Modal -->
+<div class="modal-overlay" id="task-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="task-modal-title">Add Task</div>
+    <div class="input-wrap">
+      <div class="input-label">Task Name</div>
+      <input class="inp" id="task-name-inp" placeholder="e.g. Chapter 5 Revision">
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Type</div>
+      <select class="inp" id="task-type-inp">
+        <option value="study">📖 Study Session</option>
+        <option value="assignment">📚 Assignment</option>
+        <option value="revision">🔄 Revision</option>
+        <option value="test">📝 Mock Test</option>
+        <option value="class">🏫 Class</option>
+        <option value="practice">💪 Practice</option>
+        <option value="project">🛠️ Project</option>
+      </select>
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Subject</div>
+      <select class="inp" id="task-subject-inp">
+        <option value="">— No Subject —</option>
+      </select>
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Priority</div>
+      <select class="inp" id="task-priority-inp">
+        <option value="high">🔴 High</option>
+        <option value="med">🟡 Medium</option>
+        <option value="low">🟢 Low</option>
+      </select>
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Date</div>
+      <input class="inp" type="date" id="task-date-inp">
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Study Hours (if applicable)</div>
+      <input class="inp" type="number" id="task-hours-inp" placeholder="e.g. 2" min="0" max="24" step="0.5">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal('task-modal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="saveTask()">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- Subject Modal -->
+<div class="modal-overlay" id="subject-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Subject</div>
+    <div class="input-wrap">
+      <div class="input-label">Subject Name</div>
+      <input class="inp" id="subj-name-inp" placeholder="e.g. Mathematics">
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Emoji Icon</div>
+      <input class="inp" id="subj-icon-inp" placeholder="e.g. 📐" maxlength="4">
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Color</div>
+      <select class="inp" id="subj-color-inp">
+        <option value="#6C63FF">Purple</option>
+        <option value="#FF6B6B">Red</option>
+        <option value="#06D6A0">Green</option>
+        <option value="#FFD166">Yellow</option>
+        <option value="#118AB2">Blue</option>
+        <option value="#FF9A3C">Orange</option>
+        <option value="#EF476F">Pink</option>
+      </select>
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Weekly Target (hours)</div>
+      <input class="inp" type="number" id="subj-target-inp" placeholder="e.g. 10" min="1">
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Priority / Difficulty</div>
+      <select class="inp" id="subj-priority-inp">
+        <option value="high">🔴 High (Tough)</option>
+        <option value="med">🟡 Medium</option>
+        <option value="low">🟢 Low (Easy)</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal('subject-modal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="saveSubject()">Add Subject</button>
+    </div>
+  </div>
+</div>
+
+<!-- Goal Modal -->
+<div class="modal-overlay" id="goal-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Goal</div>
+    <div class="input-wrap">
+      <div class="input-label">Goal Title</div>
+      <input class="inp" id="goal-title-inp" placeholder="e.g. Score 90% in Maths">
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Type</div>
+      <select class="inp" id="goal-type-inp">
+        <option value="short">⚡ Short-term</option>
+        <option value="long">🏆 Long-term</option>
+      </select>
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Progress (%)</div>
+      <input class="inp" type="number" id="goal-pct-inp" placeholder="0" min="0" max="100">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal('goal-modal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="saveGoal()">Add Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal-overlay" id="edit-profile-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit Profile</div>
+    <div class="input-wrap">
+      <div class="input-label">Full Name</div>
+      <input class="inp" id="edit-name-inp">
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Email</div>
+      <input class="inp" id="edit-email-inp" type="email">
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Class / Grade</div>
+      <input class="inp" id="edit-class-inp">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal('edit-profile-modal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="saveProfile()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Study Goal Modal -->
+<div class="modal-overlay" id="studygoal-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Daily Study Goal</div>
+    <div class="input-wrap">
+      <div class="input-label">Hours per day</div>
+      <input class="inp" type="number" id="studygoal-inp" min="1" max="24" placeholder="e.g. 6">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal('studygoal-modal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="saveDailyGoal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Log Hours Modal -->
+<div class="modal-overlay" id="log-hours-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Log Study Hours</div>
+    <div class="input-wrap">
+      <div class="input-label">Subject</div>
+      <select class="inp" id="log-subject-inp">
+        <option value="">— General —</option>
+      </select>
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Hours Studied</div>
+      <input class="inp" type="number" id="log-hours-inp" placeholder="e.g. 1.5" min="0.5" max="12" step="0.5">
+    </div>
+    <div class="input-wrap">
+      <div class="input-label">Date</div>
+      <input class="inp" type="date" id="log-date-inp">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal('log-hours-modal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="logHours()">Log Hours</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA STORE =====
+const DB = {
+  get(k) { try { return JSON.parse(localStorage.getItem('at_'+k)); } catch { return null; } },
+  set(k,v) { localStorage.setItem('at_'+k, JSON.stringify(v)); },
+};
+
+let STATE = {
+  user: DB.get('user') || null,
+  tasks: DB.get('tasks') || [],
+  subjects: DB.get('subjects') || [],
+  goals: DB.get('goals') || [],
+  hours: DB.get('hours') || [], // [{date, subjectId, hours}]
+  savedQuotes: DB.get('savedQuotes') || [],
+  currentQuoteIdx: 0,
+  streak: DB.get('streak') || { count: 0, lastDate: null },
+  currentScreen: 'home',
+  currentPlannerDay: new Date().toISOString().split('T')[0],
+  taskFilter: 'all',
+};
+
+function save() {
+  DB.set('user', STATE.user);
+  DB.set('tasks', STATE.tasks);
+  DB.set('subjects', STATE.subjects);
+  DB.set('goals', STATE.goals);
+  DB.set('hours', STATE.hours);
+  DB.set('savedQuotes', STATE.savedQuotes);
+  DB.set('streak', STATE.streak);
+}
+
+// ===== QUOTES DATABASE =====
+const QUOTES = [
+  { text: "Dream, dream, dream. Dreams transform into thoughts and thoughts result in action.", author: "A.P.J. Abdul Kalam", time: "any" },
+  { text: "You have to dream before your dreams can come true.", author: "A.P.J. Abdul Kalam", time: "morning" },
+  { text: "Failure will never overtake me if my determination to succeed is strong enough.", author: "A.P.J. Abdul Kalam", time: "any" },
+  { text: "The important thing is not to stop questioning. Curiosity has its own reason for existing.", author: "Albert Einstein", time: "any" },
+  { text: "Imagination is more important than knowledge.", author: "Albert Einstein", time: "any" },
+  { text: "A person who never made a mistake never tried anything new.", author: "Albert Einstein", time: "any" },
+  { text: "Arise, awake, and stop not till the goal is reached.", author: "Swami Vivekananda", time: "morning" },
+  { text: "Take risks in your life. If you win, you can lead. If you lose, you can guide.", author: "Swami Vivekananda", time: "any" },
+  { text: "In a day, when you don't come across any problems, you can be sure that you are travelling on a wrong path.", author: "Swami Vivekananda", time: "any" },
+  { text: "Education is the most powerful weapon which you can use to change the world.", author: "Nelson Mandela", time: "any" },
+  { text: "It always seems impossible until it's done.", author: "Nelson Mandela", time: "any" },
+  { text: "Live as if you were to die tomorrow. Learn as if you were to live forever.", author: "Mahatma Gandhi", time: "morning" },
+  { text: "Be the change you wish to see in the world.", author: "Mahatma Gandhi", time: "any" },
+  { text: "Strength does not come from physical capacity. It comes from an indomitable will.", author: "Mahatma Gandhi", time: "any" },
+  { text: "Your time is limited, so don't waste it living someone else's life.", author: "Steve Jobs", time: "any" },
+  { text: "Stay hungry, stay foolish.", author: "Steve Jobs", time: "morning" },
+  { text: "Innovation distinguishes between a leader and a follower.", author: "Steve Jobs", time: "any" },
+  { text: "All our dreams can come true, if we have the courage to pursue them.", author: "Walt Disney", time: "any" },
+  { text: "The way to get started is to quit talking and begin doing.", author: "Walt Disney", time: "morning" },
+  { text: "Genius is one percent inspiration and ninety-nine percent perspiration.", author: "Thomas Edison", time: "any" },
+  { text: "I have not failed. I've just found 10,000 ways that won't work.", author: "Thomas Edison", time: "any" },
+  { text: "Give me six hours to chop down a tree and I will spend the first four sharpening the axe.", author: "Abraham Lincoln", time: "any" },
+  { text: "Whatever you are, be a good one.", author: "Abraham Lincoln", time: "any" },
+  { text: "If you spend too much time thinking about a thing, you'll never get it done.", author: "Bruce Lee", time: "any" },
+  { text: "Do not pray for an easy life, pray for the strength to endure a difficult one.", author: "Bruce Lee", time: "morning" },
+  { text: "I fear not the man who has practiced 10,000 kicks once, but I fear the man who has practiced one kick 10,000 times.", author: "Bruce Lee", time: "any" },
+  { text: "It does not matter how slowly you go as long as you do not stop.", author: "Confucius", time: "night" },
+  { text: "The man who asks a question is a fool for a minute, the man who does not ask is a fool for his life.", author: "Confucius", time: "any" },
+  { text: "Our greatest weakness lies in giving up. The most certain way to succeed is always to try just one more time.", author: "Thomas Edison", time: "night" },
+  { text: "Success is not final, failure is not fatal: It is the courage to continue that counts.", author: "Winston Churchill", time: "any" },
+  { text: "The secret of getting ahead is getting started.", author: "Mark Twain", time: "morning" },
+  { text: "You don't have to be great to start, but you have to start to be great.", author: "Zig Ziglar", time: "morning" },
+  { text: "Hard work beats talent when talent doesn't work hard.", author: "Tim Notke", time: "any" },
+  { text: "Push yourself, because no one else is going to do it for you.", author: "Anonymous", time: "any" },
+  { text: "Great things never come from comfort zones.", author: "Anonymous", time: "any" },
+  { text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt", time: "evening" },
+  { text: "Don't watch the clock; do what it does. Keep going.", author: "Sam Levenson", time: "any" },
+  { text: "The only way to achieve the impossible is to believe it is possible.", author: "Charles Kingsleigh", time: "any" },
+  { text: "Excellence is not a destination but a continuous journey that never ends.", author: "Brian Tracy", time: "evening" },
+  { text: "Study while others are sleeping; work while others are loafing; prepare while others are playing; and dream while others are wishing.", author: "William A. Ward", time: "morning" },
+];
+
+function getTimeOfDay() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 12) return 'morning';
+  if (h >= 12 && h < 17) return 'afternoon';
+  if (h >= 17 && h < 21) return 'evening';
+  return 'night';
+}
+
+function getGreeting() {
+  const t = getTimeOfDay();
+  return { morning: 'Good Morning', afternoon: 'Good Afternoon', evening: 'Good Evening', night: 'Good Night' }[t];
+}
+
+function getRandomQuote(exclude = []) {
+  const time = getTimeOfDay();
+  let pool = QUOTES.filter(q => q.time === time || q.time === 'any');
+  if (pool.length === 0) pool = QUOTES;
+  let remaining = pool.filter((_, i) => !exclude.includes(i));
+  if (remaining.length === 0) remaining = pool;
+  const idx = Math.floor(Math.random() * remaining.length);
+  return remaining[idx];
+}
+
+// ===== SPLASH & INIT =====
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('hide');
+    setTimeout(() => {
+      document.getElementById('splash').style.display = 'none';
+      if (!STATE.user) {
+        document.getElementById('setup-screen').classList.add('open');
+      } else {
+        launchApp();
+      }
+    }, 700);
+  }, 2700);
+});
+
+function finishSetup() {
+  const name = document.getElementById('setup-name').value.trim();
+  if (!name) { showToast('Please enter your name 😊'); return; }
+  STATE.user = {
+    name,
+    email: document.getElementById('setup-email').value.trim(),
+    grade: document.getElementById('setup-class').value.trim(),
+    dailyGoal: parseFloat(document.getElementById('setup-goal').value) || 6,
+  };
+  save();
+  document.getElementById('setup-screen').classList.remove('open');
+  launchApp();
+}
+
+function launchApp() {
+  updateStreak();
+  document.getElementById('app').classList.add('visible');
+  document.getElementById('fab-btn').style.display = 'flex';
+  renderHome();
+  renderTasks();
+  renderSubjects();
+  renderAnalytics();
+  renderProfile();
+  renderPlanner();
+}
+
+// ===== STREAK =====
+function updateStreak() {
+  const today = new Date().toISOString().split('T')[0];
+  const s = STATE.streak;
+  if (s.lastDate === today) return;
+  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+  if (s.lastDate === yesterday) {
+    s.count++;
+  } else if (s.lastDate !== today) {
+    s.count = 1;
+  }
+  s.lastDate = today;
+  save();
+}
+
+// ===== SCREEN NAVIGATION =====
+function showScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  STATE.currentScreen = name;
+
+  const fab = document.getElementById('fab-btn');
+  if (['home','tasks','subjects'].includes(name)) fab.style.display = 'flex'; else fab.style.display = 'none';
+
+  if (name === 'home') renderHome();
+  if (name === 'tasks') renderTasks();
+  if (name === 'subjects') renderSubjects();
+  if (name === 'analytics') renderAnalytics();
+  if (name === 'profile') renderProfile();
+  if (name === 'planner') renderPlanner();
+}
+
+function fabAction() {
+  if (STATE.currentScreen === 'home' || STATE.currentScreen === 'tasks') openTaskModal();
+  else if (STATE.currentScreen === 'subjects') openSubjectModal();
+}
+
+// ===== HOME RENDER =====
+function renderHome() {
+  if (!STATE.user) return;
+  const u = STATE.user;
+  document.getElementById('time-greeting').textContent = getGreeting();
+  document.getElementById('user-name-disp').textContent = u.name.split(' ')[0];
+  document.getElementById('user-avatar').textContent = u.name[0].toUpperCase();
+
+  // Quote
+  const q = getRandomQuote(STATE.recentQuotes || []);
+  STATE.currentQuote = q;
+  const isSaved = STATE.savedQuotes.some(s => s.text === q.text);
+  document.getElementById('quote-section').innerHTML = `
+    <div class="quote-card">
+      <div class="quote-text">"${q.text}"</div>
+      <div class="quote-author">— ${q.author}</div>
+      <div class="quote-actions">
+        <button class="quote-btn ${isSaved ? 'saved' : ''}" onclick="toggleSaveQuote()" id="save-quote-btn">${isSaved ? '⭐ Saved' : '☆ Save'}</button>
+        <button class="quote-btn" onclick="nextQuote()">🔄 Next</button>
+      </div>
+    </div>`;
+
+  // Stats
+  const today = new Date().toISOString().split('T')[0];
+  const todayHours = STATE.hours.filter(h => h.date === today).reduce((a,b) => a+b.hours, 0);
+  const todayDone = STATE.tasks.filter(t => t.done && t.date === today).length;
+  document.getElementById('stat-hours').textContent = todayHours.toFixed(1)+'h';
+  document.getElementById('stat-tasks').textContent = todayDone;
+  document.getElementById('stat-subjects').textContent = STATE.subjects.length;
+
+  // Streak
+  document.getElementById('streak-val').textContent = STATE.streak.count;
+  const allTasks = STATE.tasks.length;
+  const doneTasks = STATE.tasks.filter(t=>t.done).length;
+  const pct = allTasks > 0 ? Math.round(doneTasks/allTasks*100) : 0;
+  document.getElementById('productivity-val').textContent = pct+'%';
+
+  // Today Tasks
+  const todayTasks = STATE.tasks.filter(t => t.date === today || !t.date).slice(0,5);
+  const taskEl = document.getElementById('home-tasks');
+  if (todayTasks.length === 0) {
+    taskEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-title">No tasks today</div><div class="empty-sub">Tap + to add your first task</div></div>`;
+  } else {
+    taskEl.innerHTML = `<div class="card">${todayTasks.map(t => taskHTML(t)).join('')}</div>`;
+  }
+
+  // Badges
+  renderBadges();
+}
+
+function nextQuote() {
+  STATE.recentQuotes = STATE.recentQuotes || [];
+  if (STATE.currentQuote) {
+    const idx = QUOTES.indexOf(STATE.currentQuote);
+    STATE.recentQuotes.push(idx);
+    if (STATE.recentQuotes.length > 10) STATE.recentQuotes.shift();
+  }
+  renderHome();
+}
+
+function toggleSaveQuote() {
+  const q = STATE.currentQuote;
+  if (!q) return;
+  const idx = STATE.savedQuotes.findIndex(s => s.text === q.text);
+  if (idx >= 0) {
+    STATE.savedQuotes.splice(idx, 1);
+    showToast('Quote removed from favorites');
+  } else {
+    STATE.savedQuotes.push(q);
+    showToast('⭐ Quote saved!');
+  }
+  save();
+  renderHome();
+}
+
+// ===== BADGES =====
+const BADGE_DEFS = [
+  { id:'first_task', icon:'✅', label:'First Step', desc:'Complete first task', check: s => s.tasks.some(t=>t.done) },
+  { id:'streak3', icon:'🔥', label:'3-Day Streak', desc:'3 day streak', check: s => s.streak.count >= 3 },
+  { id:'streak7', icon:'💫', label:'Week Warrior', desc:'7 day streak', check: s => s.streak.count >= 7 },
+  { id:'streak30', icon:'🏆', label:'Month Master', desc:'30 day streak', check: s => s.streak.count >= 30 },
+  { id:'subjects5', icon:'📚', label:'Bookworm', desc:'Add 5 subjects', check: s => s.subjects.length >= 5 },
+  { id:'hours10', icon:'⏰', label:'10 Hours', desc:'Log 10 hours', check: s => s.hours.reduce((a,b)=>a+b.hours,0) >= 10 },
+  { id:'hours50', icon:'⚡', label:'Power Learner', desc:'Log 50 hours', check: s => s.hours.reduce((a,b)=>a+b.hours,0) >= 50 },
+  { id:'tasks10', icon:'🌟', label:'Task Crusher', desc:'Complete 10 tasks', check: s => s.tasks.filter(t=>t.done).length >= 10 },
+];
+
+function renderBadges() {
+  const el = document.getElementById('badges-home');
+  el.innerHTML = BADGE_DEFS.map(b => {
+    const unlocked = b.check(STATE);
+    return `<div class="badge-item">
+      <div class="badge-icon ${unlocked?'unlocked':'locked'}" style="background:${unlocked?'rgba(108,99,255,0.15)':'var(--bg3)'};">${b.icon}</div>
+      <div class="badge-lbl">${b.label}</div>
+    </div>`;
+  }).join('');
+}
+
+// ===== TASKS =====
+function taskHTML(t, showDel = true) {
+  const priorityClass = { high: 'chip-high', med: 'chip-med', low: 'chip-low' }[t.priority] || 'chip-low';
+  const typeEmoji = { study:'📖', assignment:'📚', revision:'🔄', test:'📝', class:'🏫', practice:'💪', project:'🛠️' }[t.type] || '📋';
+  const subj = STATE.subjects.find(s => s.id === t.subjectId);
+  return `<div class="task-item" id="task-${t.id}">
+    <div class="task-check ${t.done?'done':''}" onclick="toggleTask('${t.id}')"></div>
+    <div class="task-info">
+      <div class="task-name ${t.done?'done':''}">${typeEmoji} ${t.name}</div>
+      <div class="task-meta">
+        <span class="chip ${priorityClass}">${t.priority||'low'}</span>
+        ${subj ? `<span style="margin-left:6px;font-size:11px;color:var(--text3)">${subj.icon} ${subj.name}</span>` : ''}
+        ${t.date ? `<span style="margin-left:6px;font-size:11px;color:var(--text3)">${formatDate(t.date)}</span>` : ''}
+        ${t.hours ? `<span style="margin-left:6px;font-size:11px;color:var(--text3)">⏱ ${t.hours}h</span>` : ''}
+      </div>
+    </div>
+    ${showDel ? `<span class="task-del" onclick="deleteTask('${t.id}')">🗑</span>` : ''}
+  </div>`;
+}
+
+function formatDate(d) {
+  const today = new Date().toISOString().split('T')[0];
+  if (d === today) return 'Today';
+  const tomorrow = new Date(Date.now()+86400000).toISOString().split('T')[0];
+  if (d === tomorrow) return 'Tomorrow';
+  return new Date(d).toLocaleDateString('en-IN', { day:'numeric', month:'short' });
+}
+
+function renderTasks() {
+  populateSubjectSelects();
+  const filter = STATE.taskFilter;
+  let tasks = [...STATE.tasks].sort((a,b) => {
+    const pd = { high:0, med:1, low:2 };
+    return (pd[a.priority]||1) - (pd[b.priority]||1);
+  });
+  if (filter === 'pending') tasks = tasks.filter(t => !t.done);
+  else if (filter === 'done') tasks = tasks.filter(t => t.done);
+  else if (['assignment','revision','test','study','class','practice','project'].includes(filter)) tasks = tasks.filter(t => t.type === filter);
+
+  const el = document.getElementById('task-list');
+  if (tasks.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">No tasks here</div><div class="empty-sub">Add tasks to get started</div></div>`;
+  } else {
+    el.innerHTML = tasks.map(t => `<div style="margin-bottom:2px;" class="card" style="padding:0 18px;">${taskHTML(t)}</div>`).join('');
+  }
+}
+
+function filterTasks(f, btn) {
+  STATE.taskFilter = f;
+  document.querySelectorAll('#filter-tabs .btn').forEach(b => { b.className = 'btn btn-sm btn-secondary'; });
+  if (btn) btn.className = 'btn btn-sm btn-primary';
+  renderTasks();
+}
+
+function openTaskModal(taskId) {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('task-date-inp').value = today;
+  document.getElementById('task-hours-inp').value = '';
+  document.getElementById('task-name-inp').value = '';
+  populateSubjectSelects();
+  document.getElementById('task-modal').classList.add('open');
+}
+
+function saveTask() {
+  const name = document.getElementById('task-name-inp').value.trim();
+  if (!name) { showToast('Please enter task name'); return; }
+  const hours = parseFloat(document.getElementById('task-hours-inp').value) || 0;
+  const t = {
+    id: Date.now().toString(),
+    name,
+    type: document.getElementById('task-type-inp').value,
+    subjectId: document.getElementById('task-subject-inp').value,
+    priority: document.getElementById('task-priority-inp').value,
+    date: document.getElementById('task-date-inp').value,
+    hours,
+    done: false,
+  };
+  STATE.tasks.unshift(t);
+  if (hours > 0 && t.date) {
+    STATE.hours.push({ date: t.date, subjectId: t.subjectId, hours });
+    const subj = STATE.subjects.find(s => s.id === t.subjectId);
+    if (subj) { subj.hoursLogged = (subj.hoursLogged||0) + hours; }
+  }
+  save();
+  closeModal('task-modal');
+  showToast('✅ Task added!');
+  renderTasks(); renderHome(); renderAnalytics();
+}
+
+function toggleTask(id) {
+  const t = STATE.tasks.find(t => t.id === id);
+  if (!t) return;
+  t.done = !t.done;
+  save();
+  renderTasks(); renderHome(); renderAnalytics();
+}
+
+function deleteTask(id) {
+  STATE.tasks = STATE.tasks.filter(t => t.id !== id);
+  save();
+  renderTasks(); renderHome(); renderAnalytics();
+  showToast('Task removed');
+}
+
+// ===== SUBJECTS =====
+function renderSubjects() {
+  const el = document.getElementById('subject-list');
+  if (STATE.subjects.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📚</div><div class="empty-title">No subjects yet</div><div class="empty-sub">Tap + to add your first subject</div></div>`;
+    return;
+  }
+  el.innerHTML = STATE.subjects.map(s => {
+    const target = s.weeklyTarget || 10;
+    const logged = s.hoursLogged || 0;
+    const pct = Math.min(100, Math.round(logged / target * 100));
+    return `<div class="subject-card">
+      <div class="subject-icon" style="background:${s.color}22;">${s.icon||'📖'}</div>
+      <div class="subject-info">
+        <div class="subject-name">${s.name}</div>
+        <div class="subject-goal">${logged.toFixed(1)}h / ${target}h target</div>
+        <div class="subject-bar-wrap"><div class="subject-bar" style="width:${pct}%;background:${s.color};"></div></div>
+      </div>
+      <div class="subject-pct" style="color:${s.color}">${pct}%</div>
+      <span style="font-size:16px;cursor:pointer;color:var(--text3);padding:4px;margin-left:4px;" onclick="deleteSubject('${s.id}')">🗑</span>
+    </div>`;
+  }).join('');
+}
+
+function openSubjectModal() {
+  document.getElementById('subj-name-inp').value = '';
+  document.getElementById('subj-icon-inp').value = '';
+  document.getElementById('subj-target-inp').value = '';
+  document.getElementById('subject-modal').classList.add('open');
+}
+
+function saveSubject() {
+  const name = document.getElementById('subj-name-inp').value.trim();
+  if (!name) { showToast('Please enter subject name'); return; }
+  const s = {
+    id: Date.now().toString(),
+    name,
+    icon: document.getElementById('subj-icon-inp').value.trim() || '📖',
+    color: document.getElementById('subj-color-inp').value,
+    weeklyTarget: parseFloat(document.getElementById('subj-target-inp').value) || 10,
+    priority: document.getElementById('subj-priority-inp').value,
+    hoursLogged: 0,
+  };
+  STATE.subjects.push(s);
+  save();
+  closeModal('subject-modal');
+  showToast('📚 Subject added!');
+  renderSubjects(); renderHome(); populateSubjectSelects();
+}
+
+function deleteSubject(id) {
+  STATE.subjects = STATE.subjects.filter(s => s.id !== id);
+  save();
+  renderSubjects(); renderHome();
+  showToast('Subject removed');
+}
+
+function populateSubjectSelects() {
+  const opts = `<option value="">— No Subject —</option>` + STATE.subjects.map(s => `<option value="${s.id}">${s.icon} ${s.name}</option>`).join('');
+  ['task-subject-inp','log-subject-inp'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = opts;
+  });
+}
+
+// ===== GOALS =====
+function renderGoals() {
+  const el = document.getElementById('goals-list');
+  if (STATE.goals.length === 0) {
+    el.innerHTML = `<div class="empty-state" style="padding:24px 0;"><div class="empty-icon">🎯</div><div class="empty-title">No goals yet</div><div class="empty-sub">Set goals to stay motivated</div></div>`;
+    return;
+  }
+  el.innerHTML = STATE.goals.map(g => `
+    <div class="goal-card">
+      <div class="goal-header">
+        <div>
+          <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">${g.type === 'short' ? '⚡ Short-term' : '🏆 Long-term'}</div>
+          <div class="goal-title">${g.title}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+          <div class="goal-pct">${g.pct}%</div>
+          <span style="font-size:14px;cursor:pointer;color:var(--text3);" onclick="deleteGoal('${g.id}')">🗑</span>
+        </div>
+      </div>
+      <div class="goal-bar-wrap"><div class="goal-bar" style="width:${g.pct}%"></div></div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn btn-secondary btn-sm" onclick="updateGoalPct('${g.id}',-10)">−10%</button>
+        <button class="btn btn-primary btn-sm" onclick="updateGoalPct('${g.id}',10)">+10%</button>
+      </div>
+    </div>`).join('');
+}
+
+function openGoalModal() {
+  document.getElementById('goal-title-inp').value = '';
+  document.getElementById('goal-pct-inp').value = '0';
+  document.getElementById('goal-modal').classList.add('open');
+}
+
+function saveGoal() {
+  const title = document.getElementById('goal-title-inp').value.trim();
+  if (!title) { showToast('Please enter goal title'); return; }
+  STATE.goals.push({
+    id: Date.now().toString(),
+    title,
+    type: document.getElementById('goal-type-inp').value,
+    pct: parseInt(document.getElementById('goal-pct-inp').value) || 0,
+  });
+  save();
+  closeModal('goal-modal');
+  showToast('🎯 Goal added!');
+  renderGoals();
+}
+
+function updateGoalPct(id, delta) {
+  const g = STATE.goals.find(g => g.id === id);
+  if (!g) return;
+  g.pct = Math.max(0, Math.min(100, g.pct + delta));
+  save();
+  renderGoals();
+  if (g.pct === 100) showToast('🏆 Goal completed! Congrats!');
+}
+
+function deleteGoal(id) {
+  STATE.goals = STATE.goals.filter(g => g.id !== id);
+  save();
+  renderGoals();
+  showToast('Goal removed');
+}
+
+// ===== PLANNER =====
+function renderPlanner() {
+  // Build day tabs (7 days from today)
+  const tabs = document.getElementById('day-tabs');
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html = '';
+  for (let i = -1; i < 6; i++) {
+    const d = new Date(Date.now() + i * 86400000);
+    const dateStr = d.toISOString().split('T')[0];
+    const isActive = dateStr === STATE.currentPlannerDay;
+    html += `<div class="day-tab ${isActive?'active':''}" onclick="selectPlannerDay('${dateStr}',this)">
+      <span class="day-tab-name">${days[d.getDay()]}</span>
+      <span class="day-tab-num">${d.getDate()}</span>
+    </div>`;
+  }
+  tabs.innerHTML = html;
+  renderPlannerTasks();
+}
+
+function selectPlannerDay(d, el) {
+  STATE.currentPlannerDay = d;
+  document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderPlannerTasks();
+}
+
+function renderPlannerTasks() {
+  const d = STATE.currentPlannerDay;
+  const tasks = STATE.tasks.filter(t => t.date === d);
+  const el = document.getElementById('planner-tasks');
+  const dayHours = STATE.hours.filter(h => h.date === d).reduce((a,b) => a+b.hours, 0);
+  const todayLabel = d === new Date().toISOString().split('T')[0] ? 'Today' : new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div style="font-size:15px;font-weight:700;">${todayLabel}</div>
+      <div style="font-size:13px;color:var(--text3);">⏱ ${dayHours.toFixed(1)}h logged</div>
+    </div>
+    <div style="margin-bottom:14px;">
+      <button class="btn btn-secondary btn-sm" onclick="openSessionModal()">＋ Add Session</button>
+      <button class="btn btn-secondary btn-sm" style="margin-left:8px;" onclick="openLogHoursModal()">⏱ Log Hours</button>
+    </div>
+    ${tasks.length === 0
+      ? `<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">No sessions planned</div><div class="empty-sub">Add a study session for this day</div></div>`
+      : `<div class="card">${tasks.map(t => taskHTML(t)).join('')}</div>`
+    }`;
+}
+
+function openSessionModal() {
+  document.getElementById('task-date-inp').value = STATE.currentPlannerDay;
+  openTaskModal();
+}
+
+function openLogHoursModal() {
+  document.getElementById('log-date-inp').value = STATE.currentPlannerDay;
+  document.getElementById('log-hours-inp').value = '';
+  populateSubjectSelects();
+  document.getElementById('log-hours-modal').classList.add('open');
+}
+
+function logHours() {
+  const hours = parseFloat(document.getElementById('log-hours-inp').value);
+  if (!hours || hours <= 0) { showToast('Enter valid hours'); return; }
+  const date = document.getElementById('log-date-inp').value;
+  const subjectId = document.getElementById('log-subject-inp').value;
+  STATE.hours.push({ date, subjectId, hours });
+  const subj = STATE.subjects.find(s => s.id === subjectId);
+  if (subj) subj.hoursLogged = (subj.hoursLogged || 0) + hours;
+  save();
+  closeModal('log-hours-modal');
+  showToast(`⏱ ${hours}h logged!`);
+  renderPlannerTasks(); renderHome(); renderAnalytics();
+}
+
+// ===== ANALYTICS =====
+function renderAnalytics() {
+  const el = document.getElementById('analytics-content');
+  const totalHours = STATE.hours.reduce((a,b) => a+b.hours, 0);
+  const totalTasks = STATE.tasks.length;
+  const doneTasks = STATE.tasks.filter(t => t.done).length;
+  const completionRate = totalTasks > 0 ? Math.round(doneTasks/totalTasks*100) : 0;
+  const weekHours = getWeekHours();
+  const maxH = Math.max(...weekHours.vals, 1);
+
+  el.innerHTML = `
+    <!-- Summary Cards -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+      <div class="analytics-card" style="text-align:center;">
+        <div style="font-size:30px;font-weight:800;color:var(--primary-light);font-family:'Poppins',sans-serif;">${totalHours.toFixed(1)}</div>
+        <div style="font-size:12px;color:var(--text3);font-weight:700;text-transform:uppercase;">Total Hours</div>
+      </div>
+      <div class="analytics-card" style="text-align:center;">
+        <div style="font-size:30px;font-weight:800;color:var(--accent3);font-family:'Poppins',sans-serif;">${doneTasks}</div>
+        <div style="font-size:12px;color:var(--text3);font-weight:700;text-transform:uppercase;">Tasks Done</div>
+      </div>
+    </div>
+
+    <!-- Weekly Hours Bar Chart -->
+    <div class="analytics-card">
+      <div class="analytics-title">📈 This Week's Study Hours</div>
+      <div class="bar-chart">
+        ${weekHours.labels.map((l,i) => {
+          const h = weekHours.vals[i];
+          const pct = Math.round(h / maxH * 100);
+          return `<div class="bar-col">
+            <div style="font-size:10px;color:var(--text3);font-weight:700;">${h>0?h.toFixed(1):''}</div>
+            <div class="bar-fill" style="height:${Math.max(4,pct)}px;"></div>
+            <div class="bar-lbl">${l}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <!-- Completion Ring -->
+    <div class="analytics-card">
+      <div class="analytics-title">🎯 Task Completion Rate</div>
+      <div class="ring-row">
+        <div class="ring-wrap">
+          ${ringHTML(completionRate, 'var(--primary)')}
+          <div class="ring-label">
+            <div class="ring-val">${completionRate}%</div>
+            <div class="ring-txt">Done</div>
+          </div>
+        </div>
+        <div class="ring-info">
+          <div class="ring-info-title">Overall Progress</div>
+          <div class="ring-info-row"><span>Total Tasks</span><span style="font-weight:700;">${totalTasks}</span></div>
+          <div class="ring-info-row"><span>Completed</span><span style="font-weight:700;color:var(--accent3);">${doneTasks}</span></div>
+          <div class="ring-info-row"><span>Pending</span><span style="font-weight:700;color:var(--accent);">${totalTasks - doneTasks}</span></div>
+          <div class="ring-info-row"><span>Streak</span><span style="font-weight:700;color:var(--accent2);">🔥 ${STATE.streak.count} days</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subject-wise hours -->
+    ${STATE.subjects.length > 0 ? `
+    <div class="analytics-card">
+      <div class="analytics-title">📚 Subject-wise Hours</div>
+      ${STATE.subjects.map(s => {
+        const h = s.hoursLogged || 0;
+        const pct = Math.min(100, Math.round(h / (s.weeklyTarget||10) * 100));
+        return `<div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <div style="font-size:13px;font-weight:700;">${s.icon} ${s.name}</div>
+            <div style="font-size:12px;font-weight:700;color:${s.color}">${h.toFixed(1)}h</div>
+          </div>
+          <div class="subject-bar-wrap"><div class="subject-bar" style="width:${pct}%;background:${s.color};"></div></div>
+        </div>`;
+      }).join('')}
+    </div>` : ''}
+
+    <!-- Goal Summary -->
+    ${STATE.goals.length > 0 ? `
+    <div class="analytics-card">
+      <div class="analytics-title">🏆 Goals Overview</div>
+      ${STATE.goals.map(g => `
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+            <div style="font-size:13px;font-weight:700;">${g.title}</div>
+            <div style="font-size:13px;font-weight:800;color:var(--primary-light);">${g.pct}%</div>
+          </div>
+          <div class="goal-bar-wrap" style="height:6px;"><div class="goal-bar" style="width:${g.pct}%"></div></div>
+        </div>`).join('')}
+    </div>` : ''}
+  `;
+}
+
+function ringHTML(pct, color) {
+  const r = 35; const circ = 2 * Math.PI * r;
+  const offset = circ - (pct / 100) * circ;
+  return `<svg class="ring-svg" width="90" height="90" viewBox="0 0 90 90">
+    <circle class="ring-track" cx="45" cy="45" r="${r}"/>
+    <circle class="ring-fill" cx="45" cy="45" r="${r}" stroke="${color}" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
+  </svg>`;
+}
+
+function getWeekHours() {
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const labels = [], vals = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86400000);
+    const dateStr = d.toISOString().split('T')[0];
+    labels.push(days[d.getDay()]);
+    vals.push(STATE.hours.filter(h => h.date === dateStr).reduce((a,b) => a+b.hours, 0));
+  }
+  return { labels, vals };
+}
+
+// ===== PROFILE =====
+function renderProfile() {
+  if (!STATE.user) return;
+  const u = STATE.user;
+  const init = u.name[0].toUpperCase();
+  document.getElementById('profile-avatar-big').textContent = init;
+  document.getElementById('profile-name-big').textContent = u.name + (u.grade ? ` — ${u.grade}` : '');
+  document.getElementById('profile-email-big').textContent = u.email || 'No email set';
+  document.getElementById('daily-goal-val').textContent = (u.dailyGoal || 6) + 'h';
+  renderGoals();
+  renderSavedQuotes();
+}
+
+function renderSavedQuotes() {
+  const el = document.getElementById('saved-quotes-list');
+  if (STATE.savedQuotes.length === 0) {
+    el.innerHTML = `<div class="empty-state" style="padding:20px 0;"><div class="empty-icon">💭</div><div class="empty-title">No saved quotes</div><div class="empty-sub">Save quotes from home screen</div></div>`;
+    return;
+  }
+  el.innerHTML = STATE.savedQuotes.map((q,i) => `
+    <div class="saved-quote">
+      <div class="saved-quote-text">"${q.text}"</div>
+      <div class="saved-quote-author">— ${q.author}</div>
+      <div style="margin-top:8px;">
+        <span class="quote-btn" onclick="removeSavedQuote(${i})">🗑 Remove</span>
+      </div>
+    </div>`).join('');
+}
+
+function removeSavedQuote(i) {
+  STATE.savedQuotes.splice(i, 1);
+  save();
+  renderSavedQuotes();
+  showToast('Quote removed');
+}
+
+function openEditProfile() {
+  document.getElementById('edit-name-inp').value = STATE.user.name;
+  document.getElementById('edit-email-inp').value = STATE.user.email || '';
+  document.getElementById('edit-class-inp').value = STATE.user.grade || '';
+  document.getElementById('edit-profile-modal').classList.add('open');
+}
+
+function saveProfile() {
+  const name = document.getElementById('edit-name-inp').value.trim();
+  if (!name) { showToast('Name cannot be empty'); return; }
+  STATE.user.name = name;
+  STATE.user.email = document.getElementById('edit-email-inp').value.trim();
+  STATE.user.grade = document.getElementById('edit-class-inp').value.trim();
+  save();
+  closeModal('edit-profile-modal');
+  renderProfile(); renderHome();
+  showToast('✅ Profile updated!');
+}
+
+function openStudyGoalModal() {
+  document.getElementById('studygoal-inp').value = STATE.user.dailyGoal || 6;
+  document.getElementById('studygoal-modal').classList.add('open');
+}
+
+function saveDailyGoal() {
+  const h = parseFloat(document.getElementById('studygoal-inp').value);
+  if (!h || h < 0.5) { showToast('Enter valid hours'); return; }
+  STATE.user.dailyGoal = h;
+  save();
+  closeModal('studygoal-modal');
+  renderProfile(); renderHome();
+  showToast('🎯 Daily goal updated!');
+}
+
+function openNotifSettings() {
+  showToast('📱 Enable notifications in your browser/app settings');
+}
+
+function clearAllData() {
+  if (confirm('Are you sure? This will erase ALL your data including tasks, subjects, goals and study history. This cannot be undone.')) {
+    localStorage.clear();
+    location.reload();
+  }
+}
+
+// ===== MODALS =====
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== INIT SCREENS =====
+document.getElementById('screen-home').classList.add('active');
+</script>
+</body>
+</html>
